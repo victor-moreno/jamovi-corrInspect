@@ -1,8 +1,8 @@
 Package: corrInspect
 Type: Package
 Title: Correlation Inspector
-Version: 1.0.0
-Date: 2026-08-23
+Version: 1.1.0
+Date: 2026-12-30
 Authors@R: c(person("Ravi", "Selker", role=c("aut", "cph")),
     person("Jonathon", "Love", role=c("aut", "cph"), email="jon@thon.cc"),
     person("Damian", "Dropmann", role=c("aut", "cph")),

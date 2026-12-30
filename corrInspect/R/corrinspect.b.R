@@ -42,6 +42,13 @@ corrInspectClass <- R6::R6Class(
         .initTable = function() {
             methods <- corrMethods(self$options$pearson, self$options$spearman, self$options$kendall)
 
+            ciTitle <- jmvcore::format(self$translate('{ciWidth}% CI'), ciWidth = self$options$ciWidth)
+            for (table in list(self$results$tableAllVsAll, self$results$tableRefVsRest)) {
+                table$getColumn('ci')$setTitle(ciTitle)
+                if (isTRUE(self$options$ci) && self$options$hypothesis != 'corr')
+                    table$setNote('oneSided', self$translate('Confidence intervals are one-sided, following the hypothesis'))
+            }
+
             if (private$.isRefMode()) {
                 for (v in private$.restVars()) {
                     for (m in methods) {
@@ -236,9 +243,9 @@ corrInspectClass <- R6::R6Class(
                 return(private$.drawAnnotatedScatter(key, refVar, ggtheme, theme))
             }
 
-            pair <- strsplit(key, '|', fixed = TRUE)[[1]]
-            if (length(pair) != 2)
-                return(FALSE)
+            # looked up, not split: a variable name can contain '|'
+            pairs <- private$.pairs(self$options$vars)
+            pair <- pairs[[match(key, sapply(pairs, paste, collapse = '|'))]]
             private$.drawAnnotatedScatter(pair[1], pair[2], ggtheme, theme)
         },
 

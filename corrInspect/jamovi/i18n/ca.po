@@ -200,3 +200,11 @@ msgstr "p"
 #: jamovi/corrinspect.r.yaml
 msgid "Scatterplot(s)"
 msgstr "Diagrama(es) de dispersió"
+
+#: R/corrinspect.b.R
+msgid "{ciWidth}% CI"
+msgstr "IC del {ciWidth}%"
+
+#: R/corrinspect.b.R
+msgid "Confidence intervals are one-sided, following the hypothesis"
+msgstr "Els intervals de confiança són unilaterals, segons la hipòtesi"

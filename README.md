@@ -36,8 +36,12 @@ comparing it against the rest of "Variables".
 
 jmv (and base R's `cor.test`) only provides a confidence interval for Pearson's r. corrInspect
 adds one for Spearman's rho and Kendall's tau-b too, via a Fisher z-transform with the Fieller,
-Hartley & Pearson (1957) variance correction (`Var(z) = 0.437/(n-4)` in place of the `1/(n-3)`
-that's exact for Pearson).
+Hartley & Pearson (1957) variances: `1.06/(n-3)` for Spearman and `0.437/(n-4)` for Kendall, in
+place of Pearson's `1/(n-3)`. With a one-sided hypothesis, all intervals are one-sided.
+
+> **Versions before 1.1.0** used Kendall's variance for Spearman too, so their Spearman intervals
+> are too narrow (a "95%" interval covered about 80%). Recompute them with 1.1.0 or later. The
+> coefficients, p-values and Pearson and Kendall intervals were not affected.
 
 ### Annotated scatterplots with the regression line
 

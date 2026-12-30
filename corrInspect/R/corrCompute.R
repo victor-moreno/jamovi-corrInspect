@@ -47,19 +47,24 @@ pText <- function(p) {
     sprintf('p=%.3f', p)
 }
 
-# Fisher z-transform CI for a rank correlation (Spearman's rho or Kendall's
-# tau), using the Fieller, Hartley & Pearson (1957) variance correction
-# Var(z) = 0.437/(n-4) in place of the 1/(n-3) that's exact for Pearson's r.
-# base R's cor.test() has no conf.int for these methods; this is the
-# standard closed-form approximation other stats packages use instead
-# (recommended by Fieller et al. for |r| up to about .8).
-fisherZCI <- function(r, n, ciWidth) {
+# Fisher z-transform CI for a rank correlation, with the Fieller, Hartley &
+# Pearson (1957) variances, which differ by coefficient:
+#   Spearman's rho    Var(z) = 1.06 / (n - 3)
+#   Kendall's tau     Var(z) = 0.437 / (n - 4)
+# in place of the 1/(n-3) of Pearson's r. base R's cor.test() has no conf.int
+# for these methods. One-sided alternatives give a one-sided interval, as
+# cor.test() does for Pearson's r.
+fisherZCI <- function(r, n, ciWidth, method, alternative = 'two.sided') {
     if (is.na(r) || n <= 4)
         return(list(low = NA_real_, high = NA_real_))
     z <- atanh(pmin(pmax(r, -0.9999), 0.9999))
-    se <- sqrt(0.437 / (n - 4))
-    zcrit <- stats::qnorm(1 - (1 - ciWidth / 100) / 2)
-    list(low = tanh(z - zcrit * se), high = tanh(z + zcrit * se))
+    se <- switch(method,
+        spearman = sqrt(1.06 / (n - 3)),
+        kendall  = sqrt(0.437 / (n - 4)))
+    level <- ciWidth / 100
+    zcrit <- stats::qnorm(if (alternative == 'two.sided') (1 + level) / 2 else level)
+    list(low  = if (alternative == 'less') -1 else tanh(z - zcrit * se),
+         high = if (alternative == 'greater') 1 else tanh(z + zcrit * se))
 }
 
 # One pairwise correlation. Returns r/n/p/ciLow/ciHigh, NA where undefined
@@ -87,7 +92,7 @@ corrFit <- function(x, y, method, alternative, ciWidth) {
         out$ciLow  <- fit$conf.int[1]
         out$ciHigh <- fit$conf.int[2]
     } else if (method %in% c('spearman', 'kendall')) {
-        ci <- fisherZCI(out$r, n, ciWidth)
+        ci <- fisherZCI(out$r, n, ciWidth, method, alternative)
         out$ciLow  <- ci$low
         out$ciHigh <- ci$high
     }
